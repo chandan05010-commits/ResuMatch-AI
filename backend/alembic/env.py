@@ -23,8 +23,10 @@ from app.models.application import Application
 # This is the Alembic Config object
 config = context.config
 
-# Set the database URL from settings
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# Set the database URL from settings.
+# ConfigParser uses "%" for interpolation, so escape any "%" that may appear in
+# a generated database password before handing the URL to Alembic.
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging
 if config.config_file_name is not None:
