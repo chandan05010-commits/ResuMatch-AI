@@ -10,12 +10,18 @@ class ResumeBase(BaseModel):
 
 class ResumeCreate(ResumeBase):
     storage_path: str
+    r2_key: Optional[str] = None
+    r2_public_url: Optional[str] = None
     extracted_text: Optional[str] = None
+    extraction_metadata: Optional[dict] = None
 
 class ResumeResponse(ResumeBase):
     id: UUID
     user_id: UUID
+    r2_key: Optional[str] = None
+    r2_public_url: Optional[str] = None
     extracted_text: Optional[str]
+    extraction_metadata: Optional[dict] = None
     created_at: datetime
     updated_at: datetime
     

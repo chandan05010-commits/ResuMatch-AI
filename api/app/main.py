@@ -9,9 +9,10 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# CORS - Restrict to frontend URL in production
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.allowed_origins_list if settings.allowed_origins_list else ["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

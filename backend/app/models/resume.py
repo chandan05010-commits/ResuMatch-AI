@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, DateTime, Integer, Text, ForeignKey
+from sqlalchemy import Column, String, DateTime, Integer, Text, ForeignKey, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -42,8 +42,25 @@ class Resume(Base):
         nullable=False
     )
 
+    # Cloudflare R2 object key (for persistent storage)
+    r2_key = Column(
+        String(500),
+        nullable=True
+    )
+
+    # Cloudflare R2 public URL (if configured)
+    r2_public_url = Column(
+        String(500),
+        nullable=True
+    )
+
     extracted_text = Column(
         Text,
+        nullable=True
+    )
+
+    extraction_metadata = Column(
+        JSON,
         nullable=True
     )
 

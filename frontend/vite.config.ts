@@ -16,9 +16,23 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
-      '/ai': {
+      '/analyze': {
         target: 'http://localhost:8001',
         changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          ui: ['lucide-react', 'framer-motion'],
+          charts: ['chart.js', 'react-chartjs-2'],
+          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+        },
       },
     },
   },

@@ -1,20 +1,29 @@
-FROM node:20-alpine
+# Build stage
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Create non-root user
-RUN addgroup -g 1000 -S appuser && adduser -u 1000 -S appuser -G appuser
-USER appuser
-
 # Copy package files
-COPY --chown=appuser:appuser package*.json ./
+COPY package*.json ./
 
 # Install dependencies
 RUN npm ci
 
 # Copy application code
-COPY --chown=appuser:appuser . .
+COPY . .
+
+# Build production assets
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine AS production
+
+# Copy built assets
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Copy nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 5173
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+CMD ["nginx", "-g", "daemon off;"]
