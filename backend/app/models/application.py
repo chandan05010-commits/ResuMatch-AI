@@ -1,10 +1,11 @@
-from sqlalchemy import Column, String, DateTime, Text, ForeignKey, Enum as SQLEnum, Index
+from sqlalchemy import Column, String, DateTime, Text, ForeignKey, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import uuid
 import enum
 from app.database.session import Base
+from app.models.types import EnumValueType
 
 class ApplicationStatus(str, enum.Enum):
     SAVED = "saved"
@@ -13,6 +14,12 @@ class ApplicationStatus(str, enum.Enum):
     INTERVIEW = "interview"
     REJECTED = "rejected"
     OFFER = "offer"
+
+
+class ApplicationStatusType(EnumValueType):
+    enum_cls = ApplicationStatus
+    cache_ok = True
+
 
 class Application(Base):
     __tablename__ = "applications"
@@ -23,7 +30,7 @@ class Application(Base):
     job_title = Column(String(255), nullable=False)
     application_date = Column(DateTime(timezone=True), nullable=False)
     job_url = Column(String(500), nullable=True)
-    status = Column(SQLEnum(ApplicationStatus), default=ApplicationStatus.SAVED, nullable=False)
+    status = Column(ApplicationStatusType(), default=ApplicationStatus.SAVED, nullable=False)
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

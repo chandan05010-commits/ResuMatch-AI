@@ -4,7 +4,6 @@ from sqlalchemy import (
     DateTime,
     Integer,
     ForeignKey,
-    Enum as SQLEnum,
     JSON,
 )
 from sqlalchemy.dialects.postgresql import UUID
@@ -14,6 +13,7 @@ import uuid
 import enum
 
 from app.database.session import Base
+from app.models.types import EnumValueType
 
 
 class ScanStatus(str, enum.Enum):
@@ -21,6 +21,11 @@ class ScanStatus(str, enum.Enum):
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+class ScanStatusType(EnumValueType):
+    enum_cls = ScanStatus
+    cache_ok = True
 
 
 class ResumeScan(Base):
@@ -66,7 +71,7 @@ class ResumeScan(Base):
     )
 
     status = Column(
-        SQLEnum(ScanStatus),
+        ScanStatusType(),
         default=ScanStatus.PENDING,
         nullable=False
     )
