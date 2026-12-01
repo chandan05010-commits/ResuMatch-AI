@@ -31,6 +31,5 @@ class Application(Base):
     user = relationship("User", back_populates="applications")
     
     __table_args__ = (
-        Index('ix_applications_user_id', 'user_id'),
         Index('ix_applications_status', 'status'),
     )

@@ -1,13 +1,18 @@
-"""Initial schema with R2 support
+"""Initial schema
 
 Revision ID: 001_initial_schema
-Revises: 
+Revises:
 Create Date: 2024-12-01 15:00:00.000000
 
+This migration is idempotent so it can also finish a database that was
+partially initialized by an earlier ``create_all`` run or an interrupted
+deploy.  Existing tables, rows and indexes are never dropped.
 """
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID
+
+from app.database.migration_helpers import create_index_if_missing, table_exists
 
 # revision identifiers, used by Alembic.
 revision = '001_initial_schema'
@@ -16,9 +21,15 @@ branch_labels = None
 depends_on = None
 
 
+def _create_table(table_name: str, *columns, **kwargs) -> None:
+    """Create a table only when it is missing."""
+    if not table_exists(table_name):
+        op.create_table(table_name, *columns, **kwargs)
+
+
 def upgrade() -> None:
     # Create users table
-    op.create_table(
+    _create_table(
         'users',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('email', sa.String(255), unique=True, nullable=False),
@@ -29,10 +40,10 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now()),
     )
-    op.create_index('ix_users_email', 'users', ['email'], unique=True)
+    create_index_if_missing('ix_users_email', 'users', ['email'], unique=True)
 
     # Create refresh_tokens table
-    op.create_table(
+    _create_table(
         'refresh_tokens',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False),
@@ -41,11 +52,11 @@ def upgrade() -> None:
         sa.Column('revoked', sa.Boolean, default=False),
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
-    op.create_index('ix_refresh_tokens_user_id', 'refresh_tokens', ['user_id'])
-    op.create_index('ix_refresh_tokens_token_hash', 'refresh_tokens', ['token_hash'], unique=True)
+    create_index_if_missing('ix_refresh_tokens_user_id', 'refresh_tokens', ['user_id'])
+    create_index_if_missing('ix_refresh_tokens_token_hash', 'refresh_tokens', ['token_hash'], unique=True)
 
     # Create password_reset_otps table
-    op.create_table(
+    _create_table(
         'password_reset_otps',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False),
@@ -58,10 +69,10 @@ def upgrade() -> None:
         sa.Column('verified_at', sa.DateTime(timezone=True), nullable=True),
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
-    op.create_index('ix_password_reset_otps_user_id', 'password_reset_otps', ['user_id'])
+    create_index_if_missing('ix_password_reset_otps_user_id', 'password_reset_otps', ['user_id'])
 
     # Create resumes table
-    op.create_table(
+    _create_table(
         'resumes',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False),
@@ -76,10 +87,10 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now()),
     )
-    op.create_index('ix_resumes_user_id', 'resumes', ['user_id'])
+    create_index_if_missing('ix_resumes_user_id', 'resumes', ['user_id'])
 
     # Create job_descriptions table
-    op.create_table(
+    _create_table(
         'job_descriptions',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False),
@@ -90,10 +101,10 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now()),
     )
-    op.create_index('ix_job_descriptions_user_id', 'job_descriptions', ['user_id'])
+    create_index_if_missing('ix_job_descriptions_user_id', 'job_descriptions', ['user_id'])
 
     # Create resume_scans table
-    op.create_table(
+    _create_table(
         'resume_scans',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False),
@@ -106,11 +117,11 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.Column('completed_at', sa.DateTime(timezone=True), nullable=True),
     )
-    op.create_index('ix_resume_scans_user_id', 'resume_scans', ['user_id'])
-    op.create_index('ix_resume_scans_resume_id', 'resume_scans', ['resume_id'])
+    create_index_if_missing('ix_resume_scans_user_id', 'resume_scans', ['user_id'])
+    create_index_if_missing('ix_resume_scans_resume_id', 'resume_scans', ['resume_id'])
 
     # Create analysis_results table
-    op.create_table(
+    _create_table(
         'analysis_results',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
         sa.Column('scan_id', UUID(as_uuid=True), sa.ForeignKey('resume_scans.id', ondelete='CASCADE'), nullable=False, unique=True),
@@ -130,10 +141,10 @@ def upgrade() -> None:
     )
 
     # Create applications table
-    op.create_table(
+    _create_table(
         'applications',
         sa.Column('id', UUID(as_uuid=True), primary_key=True),
-        sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True),
+        sa.Column('user_id', UUID(as_uuid=True), sa.ForeignKey('users.id', ondelete='CASCADE'), nullable=False),
         sa.Column('company', sa.String(255), nullable=False),
         sa.Column('job_title', sa.String(255), nullable=False),
         sa.Column('application_date', sa.DateTime(timezone=True), nullable=False),
@@ -143,7 +154,8 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now()),
     )
-    op.create_index('ix_applications_status', 'applications', ['status'])
+    create_index_if_missing('ix_applications_user_id', 'applications', ['user_id'])
+    create_index_if_missing('ix_applications_status', 'applications', ['status'])
 
 
 def downgrade() -> None:

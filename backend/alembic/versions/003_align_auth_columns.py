@@ -6,10 +6,9 @@ Create Date: 2024-12-01 16:00:00.000000
 
 The ORM model defines ``revoked_at``, ``user_agent`` and ``ip_address`` on
 ``refresh_tokens`` and the auth layer queries ``revoked_at``.  The baseline
-migration predates those columns, so add them when they are missing.  The
-statements are idempotent and never touch existing rows.
+migration predates those columns, so add them when they are missing.
 """
-from alembic import op
+from app.database.migration_helpers import add_column_if_missing, drop_column_if_exists
 
 # revision identifiers, used by Alembic.
 revision = '003_align_auth_columns'
@@ -19,21 +18,12 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.execute(
-        "ALTER TABLE refresh_tokens "
-        "ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMP WITH TIME ZONE"
-    )
-    op.execute(
-        "ALTER TABLE refresh_tokens "
-        "ADD COLUMN IF NOT EXISTS user_agent VARCHAR(500)"
-    )
-    op.execute(
-        "ALTER TABLE refresh_tokens "
-        "ADD COLUMN IF NOT EXISTS ip_address VARCHAR(45)"
-    )
+    add_column_if_missing('refresh_tokens', 'revoked_at', 'TIMESTAMP WITH TIME ZONE')
+    add_column_if_missing('refresh_tokens', 'user_agent', 'VARCHAR(500)')
+    add_column_if_missing('refresh_tokens', 'ip_address', 'VARCHAR(45)')
 
 
 def downgrade() -> None:
-    op.execute("ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS ip_address")
-    op.execute("ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS user_agent")
-    op.execute("ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_at")
+    drop_column_if_exists('refresh_tokens', 'ip_address')
+    drop_column_if_exists('refresh_tokens', 'user_agent')
+    drop_column_if_exists('refresh_tokens', 'revoked_at')

@@ -55,6 +55,11 @@ class ResumeScan(Base):
         nullable=False
     )
 
+    job_description_text = Column(
+        String,
+        nullable=True
+    )
+
     ats_score = Column(
         Integer,
         nullable=True

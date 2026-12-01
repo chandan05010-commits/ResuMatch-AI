@@ -89,6 +89,7 @@ async def create_analysis(
         job_description_id=scan_data.job_description_id,
         target_job_title=scan_data.target_job_title,
         status=ScanStatus.PENDING,
+        job_description_text=job_description_text,
     )
 
     db.add(scan)

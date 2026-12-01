@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, DateTime, ForeignKey, Index, Boolean
+from sqlalchemy import Column, String, DateTime, ForeignKey, Boolean
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -64,15 +64,4 @@ class RefreshToken(Base):
     user = relationship(
         "User",
         back_populates="refresh_tokens"
-    )
-
-    __table_args__ = (
-        Index(
-            "ix_refresh_tokens_user_id",
-            "user_id"
-        ),
-        Index(
-            "ix_refresh_tokens_token_hash",
-            "token_hash"
-        ),
     )
